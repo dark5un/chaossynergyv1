@@ -1,0 +1,13 @@
+[Unit]
+Description=Orchestra Hermes Container Setup
+ConditionFirstBoot=yes
+After=network-online.target podman.socket
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/hermes/setup-container.sh
+
+[Install]
+WantedBy=multi-user.target
