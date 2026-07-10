@@ -1,0 +1,13 @@
+[Unit]
+Description=Orchestra Recovery Mode Check
+DefaultDependencies=no
+Before=orchestra-launcher.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/hermes/recovery-check.sh
+StandardOutput=tty
+StandardInput=tty
+
+[Install]
+WantedBy=default.target
