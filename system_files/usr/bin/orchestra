@@ -1,0 +1,55 @@
+#!/bin/bash
+# Orchestra — Terminal-first agent launcher
+# Starts a tmux session with Hermes in the main pane.
+# Ctrl+B then 'r' drops to a recovery shell.
+# Ctrl+B then 'd' detaches (back to the desktop).
+set -euo pipefail
+
+SESSION="orchestra"
+
+# Check if Hermes container exists and is usable
+if ! distrobox list 2>/dev/null | grep -q "hermes"; then
+    echo "╔══════════════════════════════════════════════════╗"
+    echo "║   Orchestra — Agent OS Prototype                ║"
+    echo "╠══════════════════════════════════════════════════╣"
+    echo "║                                                  ║"
+    echo "║  Hermes container not found.                     ║"
+    echo "║                                                  ║"
+    echo "║  This is the first boot. Run:                    ║"
+    echo "║    sudo systemctl start setup-hermes             ║"
+    echo "║                                                  ║"
+    echo "║  Then re-run: orchestra                          ║"
+    echo "║                                                  ║"
+    echo "╚══════════════════════════════════════════════════╝"
+    exit 1
+fi
+
+# Start or attach to tmux session
+if tmux has-session -t "$SESSION" 2>/dev/null; then
+    exec tmux attach-session -t "$SESSION"
+fi
+
+# Create new session with Hermes
+tmux new-session -d -s "$SESSION" -n "agent"
+
+# Main pane: Hermes agent
+tmux send-keys -t "$SESSION:agent.0" \
+    "clear && echo '╔══════════════════════════════════╗' && \
+     echo '║  Orchestra — agent ready              ║' && \
+     echo '║  Type your first command below        ║' && \
+     echo '╚══════════════════════════════════════╝' && \
+     echo '' && \
+     distrobox enter hermes" Enter
+
+# Status bar config
+tmux set-option -t "$SESSION" status-left "#[bg=green fg=black] Orchestra "
+tmux set-option -t "$SESSION" status-right "#[bg=green fg=black] Ctrl+B r=recovery | Ctrl+B d=desktop "
+tmux set-option -t "$SESSION" status-style "bg=green fg=black"
+tmux set-option -t "$SESSION" status-position top
+
+# Bind 'r' to open recovery shell in a new window
+tmux bind-key -T prefix r \
+    "new-window -n recovery 'echo \"Recovery shell — Ctrl+D to return\" && bash'"
+
+# Attach
+exec tmux attach-session -t "$SESSION"
