@@ -1,17 +1,16 @@
 #!/bin/bash
-# Orchestra — Recovery mode check
+# Chaossynergy — Recovery mode check
 # Runs before the launcher. If Shift is held during boot, drops to a root shell.
 set -euo pipefail
 
 echo "╔══════════════════════════════════════════════╗"
-echo "║         Orchestra — Agent OS                 ║"
+echo "║         Chaossynergy — Agent OS              ║"
 echo "╠══════════════════════════════════════════════╣"
 echo "║  Press SHIFT for recovery shell              ║"
 echo "║  (or wait 3 seconds to boot normally)        ║"
 echo "╚══════════════════════════════════════════════╝"
 
 # Read a single key with 3-second timeout
-# read -t is not always reliable in early boot, so we use timeout on dd
 if command -v timeout &>/dev/null; then
     KEY=$(timeout 3 dd if=/dev/console bs=1 count=1 2>/dev/null || true)
 else

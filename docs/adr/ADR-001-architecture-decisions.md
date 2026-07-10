@@ -1,4 +1,4 @@
-# ADR-001: Architecture Decisions for the Orchestra Prototype
+# ADR-001: Architecture Decisions for the Chaossynergy Prototype
 
 **Status:** Accepted
 **Date:** 2026-07-10
@@ -6,7 +6,7 @@
 
 ## Context
 
-We are building a terminal-first prototype of Orchestra — a custom bootc-based operating system image that boots into an agent launcher (Hermes) rather than a traditional desktop. This ADR captures the foundational decisions made before writing any code.
+We are building a terminal-first prototype of Chaossynergy — a custom bootc-based operating system image that boots into an agent launcher (Hermes) rather than a traditional desktop. This ADR captures the foundational decisions made before writing any code.
 
 ## Decision 1: Base Image — Bluefin DX with NVIDIA
 
@@ -89,7 +89,7 @@ We are building a terminal-first prototype of Orchestra — a custom bootc-based
 
 ## Decision 5: Repository Location — GitHub
 
-**Decision:** Keep the repo on GitHub under `github.com/dark5un/orchestra`.
+**Decision:** Keep the repo on GitHub under `github.com/dark5un/chaossynergy`.
 
 **Alternatives considered:**
 - GitLab (matching other repos)

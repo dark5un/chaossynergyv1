@@ -15,24 +15,19 @@ dnf5 install -y \
 # Single Rust binary from herdr.dev
 curl -fsSL https://herdr.dev/install.sh | sh
 
-# If we need something from COPR in the future:
-# dnf5 -y copr enable ublue-os/staging
-# dnf5 -y install package
-# dnf5 -y copr disable ublue-os/staging
-
 #### Enable System Services
 
-# Podman socket is needed by distrobox and Hermes
+# Podman socket is needed by distrobox and agents
 systemctl enable podman.socket
 
-# First-boot Hermes container setup
-systemctl enable setup-hermes.service
+# First-boot agent container setup
+systemctl enable setup-agent.service
 
-# Orchestra launcher (agent interface via herdr)
-systemctl enable orchestra-launcher.service
+# Chaossynergy launcher (agent interface via herdr)
+systemctl enable chaossynergy-launcher.service
 
 # Recovery mode (Shift at boot → root shell)
-systemctl enable orchestra-recovery.service
+systemctl enable chaossynergy-recovery.service
 
 #### Clean up
 dnf5 clean all

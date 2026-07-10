@@ -1,24 +1,24 @@
 #!/bin/bash
-# Orchestra — Agent launcher
+# Chaossynergy — Agent launcher
 # Starts herdr, the agent-native terminal multiplexer.
 # From herdr, press 'n' to create a workspace, then type:
-#   distrobox enter hermes
+#   distrobox enter agent
 set -euo pipefail
 
-# Check if Hermes container exists
-if ! distrobox list 2>/dev/null | grep -q "hermes"; then
+# Check if agent container exists
+if ! distrobox list 2>/dev/null | grep -q "agent"; then
     echo "╔══════════════════════════════════════════════════╗"
-    echo "║   Orchestra — Agent OS Prototype                ║"
+    echo "║   Chaossynergy — Agent OS Prototype             ║"
     echo "╠══════════════════════════════════════════════════╣"
     echo "║                                                  ║"
-    echo "║  Hermes container not found.                     ║"
+    echo "║  Agent container not found.                      ║"
     echo "║                                                  ║"
     echo "║  This is the first boot. Run:                    ║"
-    echo "║    sudo systemctl start setup-hermes             ║"
+    echo "║    sudo systemctl start setup-agent              ║"
     echo "║                                                  ║"
     echo "║  Then start herdr and create a workspace:        ║"
     echo "║    herdr                                         ║"
-    echo "║    Press 'n' → type: distrobox enter hermes      ║"
+    echo "║    Press 'n' → type: distrobox enter agent       ║"
     echo "║                                                  ║"
     echo "╚══════════════════════════════════════════════════╝"
     exit 1

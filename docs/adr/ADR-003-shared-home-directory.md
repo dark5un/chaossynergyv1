@@ -47,5 +47,5 @@ By not overriding `--home`, we get:
 ## References
 
 - [distrobox documentation](https://github.com/89luca89/distrobox)
-- [ADR-001](ADR-001-architecture-decisions.md) — Architecture Decisions for the Orchestra Prototype
+- [ADR-001](ADR-001-architecture-decisions.md) — Architecture Decisions for the Chaossynergy Prototype
 - [ADR-002](ADR-002-herdr-multiplexer.md) — herdr Terminal Multiplexer

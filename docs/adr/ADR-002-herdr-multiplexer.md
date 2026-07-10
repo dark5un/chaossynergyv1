@@ -6,13 +6,13 @@
 
 ## Context
 
-The Orchestra prototype uses a terminal-based launcher as the primary user interface. The launcher needs to present the Hermes agent in a full-screen terminal, provide workspace management, and support recovery access.
+The Chaossynergy prototype uses a terminal-based launcher as the primary user interface. The launcher needs to present the Hermes agent in a full-screen terminal, provide workspace management, and support recovery access.
 
 The initial prototype used **tmux** for this purpose — a proven, battle-tested terminal multiplexer. However, tmux is a general-purpose tool designed for human terminal users. It has no concept of "agents" — it treats every pane as an opaque shell.
 
 ## Decision
 
-Replace tmux with **herdr** ([github.com/fabiorizzomatos/herdr](https://github.com/fabiorizzomatos/herdr)) as the terminal multiplexer in the Orchestra launcher.
+Replace tmux with **herdr** ([github.com/fabiorizzomatos/herdr](https://github.com/fabiorizzomatos/herdr)) as the terminal multiplexer in the Chaossynergy launcher.
 
 herdr is a Rust-based terminal-native agent multiplexer purpose-built for AI coding agents. It provides:
 
@@ -57,7 +57,7 @@ herdr is a Rust-based terminal-native agent multiplexer purpose-built for AI cod
 - Full TUI with real terminal emulators in panes
 - YAML workflow engine (DAG execution)
 - Web UI for remote access
-- MCP server for external orchestration
+- MCP server for external chaossynergytion
 
 **Cons:**
 - Heaviest option (10-crate Rust workspace)
@@ -66,19 +66,19 @@ herdr is a Rust-based terminal-native agent multiplexer purpose-built for AI cod
 
 ## Rationale
 
-herdr aligns with Orchestra's philosophy:
+herdr aligns with Chaossynergy's philosophy:
 
-- **Agent-first** — herdr is built for agents, not just humans. Its socket API lets agents control the multiplexer themselves, which is exactly what Orchestra's long-term vision requires.
-- **State awareness** — herdr detects agent state automatically. This frees the Orchestra launcher from implementing its own agent detection and status display.
+- **Agent-first** — herdr is built for agents, not just humans. Its socket API lets agents control the multiplexer themselves, which is exactly what Chaossynergy's long-term vision requires.
+- **State awareness** — herdr detects agent state automatically. This frees the Chaossynergy launcher from implementing its own agent detection and status display.
 - **Lightweight** — single Rust binary, no external dependencies
-- **Workspace model** — matches Orchestra's project-first pattern (one workspace per project)
+- **Workspace model** — matches Chaossynergy's project-first pattern (one workspace per project)
 - **Built with agents** — herdr was itself built by AI coding agents. Using it is a statement about the direction we're heading.
 
 ## Consequences
 
 **Positive:**
 - Agent-aware launcher out of the box
-- Future agents can use herdr's socket API to orchestrate panes programmatically
+- Future agents can use herdr's socket API to chaossynergyte panes programmatically
 - Sidebar provides at-a-glance status of all running agents
 - Workspace model maps naturally to project-first UX
 
@@ -86,12 +86,12 @@ herdr aligns with Orchestra's philosophy:
 - herdr is newer and less battle-tested than tmux
 - No persistent session detach/reattach (planned but not yet implemented)
 - Installation requires network access (curl to herdr.dev)
-- AGPL-3.0 license (vs Apache-2.0 for the rest of Orchestra)
+- AGPL-3.0 license (vs Apache-2.0 for the rest of Chaossynergy)
 - Users familiar with tmux need to learn new keybindings
 
 **Migration:**
 - tmux remains installed in the image as a fallback
-- The launcher script (`/usr/bin/orchestra`) now starts herdr instead of tmux
+- The launcher script (`/usr/bin/chaossynergy`) now starts herdr instead of tmux
 - Users can still run `tmux` manually if needed
 - Recovery mode (Shift at boot) is unaffected — it runs before the launcher
 
@@ -101,4 +101,4 @@ herdr aligns with Orchestra's philosophy:
 - [herdr.dev](https://herdr.dev)
 - [herdr SKILL.md](https://github.com/fabiorizzomatos/herdr/blob/main/SKILL.md)
 - [herdr SOCKET_API.md](https://github.com/fabiorizzomatos/herdr/blob/main/SOCKET_API.md)
-- [ADR-001](ADR-001-architecture-decisions.md) — Architecture Decisions for the Orchestra Prototype
+- [ADR-001](ADR-001-architecture-decisions.md) — Architecture Decisions for the Chaossynergy Prototype

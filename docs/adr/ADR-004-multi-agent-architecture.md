@@ -6,11 +6,11 @@
 
 ## Context
 
-Orchestra launches Hermes in a distrobox container as its primary agent. herdr provides the terminal multiplexer layer with agent-aware state detection (blocked/working/done/idle).
+Chaossynergy launches Hermes in a distrobox container as its primary agent. herdr provides the terminal multiplexer layer with agent-aware state detection (blocked/working/done/idle).
 
 herdr's design — workspaces, panes, socket API, agent detection — naturally supports running multiple agents simultaneously. Each agent could be an independent process with its own context, tools, and state.
 
-This ADR captures the design for extending Orchestra to support multiple agents, each in their own distrobox, orchestrated through herdr.
+This ADR captures the design for extending Chaossynergy to support multiple agents, each in their own distrobox, chaossynergyted through herdr.
 
 ## Proposed Architecture
 
@@ -23,7 +23,7 @@ herdr (terminal multiplexer, agent-aware sidebar)
 │   │   └── Implementation agent — feature work
 │   └── Pane 3: Codex (distrobox: codex)
 │       └── Review agent — PR review, tests
-└── Workspace: "orchestra"
+└── Workspace: "chaossynergy"
     └── Pane 1: Hermes (distrobox: hermes)
         └── OS build agent — Containerfile, systemd, CI
 ```
@@ -32,7 +32,7 @@ Each agent is:
 - **Isolated** — own distrobox container, own home bind-mount, own toolchain
 - **Stateful** — each container has its own home directory (or shares the user's home with its own config namespace)
 - **Detectable** — herdr identifies the foreground process and reads terminal output for state
-- **Orchestrable** — agents can use herdr's socket API to create panes, spawn other agents, read output, wait on state
+- **Chaossynergyble** — agents can use herdr's socket API to create panes, spawn other agents, read output, wait on state
 
 ## Why Distrobox per Agent
 
@@ -91,7 +91,7 @@ This is the **one chokepoint** principle in action — all agent-to-agent commun
 - Scale from 1 to N agents without architectural changes
 - Each agent is independently resettable
 - herdr sideboard gives at-a-glance status across all agents
-- Socket API enables sophisticated orchestration patterns
+- Socket API enables sophisticated chaossynergytion patterns
 - The "one chokepoint" principle is realized through herdr
 
 **Risks:**

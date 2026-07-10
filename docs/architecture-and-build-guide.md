@@ -1,4 +1,4 @@
-# Orchestra — Architecture & Build Guide
+# Chaossynergy — Architecture & Build Guide
 
 > **The Philosophical Developer**
 > *How and why we build an agent-native operating system*
@@ -7,7 +7,7 @@
 
 ## 1. The Ecosystem Explained
 
-This section explains every technology Orchestra touches, from the bottom up. If you're new to bootc, Universal Blue, or immutable Linux, start here.
+This section explains every technology Chaossynergy touches, from the bottom up. If you're new to bootc, Universal Blue, or immutable Linux, start here.
 
 ### 1.1 bootc — Bootable Containers
 
@@ -40,10 +40,10 @@ ghcr.io/ublue-os/aurora:stable                ← Aurora (KDE desktop)
 ghcr.io/ublue-os/bluefin-dx:stable            ← Bluefin DX (dev tools)
 ghcr.io/ublue-os/bluefin-dx-nvidia:stable     ← Bluefin DX + NVIDIA drivers
         ↓
-ghcr.io/dark5un/orchestra:latest              ← Orchestra (our image)
+ghcr.io/dark5un/chaossynergy:latest              ← Chaossynergy (our image)
 ```
 
-Each layer adds opinion — Fedora gives you the kernel, uBlue gives you GNOME, Bluefin gives you developer defaults, Bluefin DX adds dev tools, Orchestra adds the agent.
+Each layer adds opinion — Fedora gives you the kernel, uBlue gives you GNOME, Bluefin gives you developer defaults, Bluefin DX adds dev tools, Chaossynergy adds the agent.
 
 ### 1.3 Bluefin DX NVIDIA — Our Base Image
 
@@ -62,7 +62,7 @@ Each layer adds opinion — Fedora gives you the kernel, uBlue gives you GNOME, 
 
 ### 1.4 The Image Template
 
-Orchestra started from the [Universal Blue image-template](https://github.com/ublue-os/image-template). This template provides:
+Chaossynergy started from the [Universal Blue image-template](https://github.com/ublue-os/image-template). This template provides:
 
 | File | Purpose |
 |------|---------|
@@ -148,7 +148,7 @@ Orchestra started from the [Universal Blue image-template](https://github.com/ub
 
 ### ADR-005: Repository
 
-**Decision:** GitHub (`github.com/dark5un/orchestra`)
+**Decision:** GitHub (`github.com/dark5un/chaossynergy`)
 
 **Rationale:**
 - GitHub Actions for CI/CD
@@ -164,12 +164,12 @@ Orchestra started from the [Universal Blue image-template](https://github.com/ub
 ```bash
 # Inside Hermes distrobox (non-sudo, via host podman)
 distrobox-host-exec podman build --pull=newer \
-  --tag localhost/orchestra:verify \
+  --tag localhost/chaossynergy:verify \
   -f Containerfile .
 
 # Bootc lint
 distrobox-host-exec podman run --rm \
-  localhost/orchestra:verify bootc container lint
+  localhost/chaossynergy:verify bootc container lint
 ```
 
 **What happens:**
@@ -178,15 +178,15 @@ distrobox-host-exec podman run --rm \
    - Stage 2: `FROM bluefin-dx-nvidia:stable`, copies `system_files/`, runs `build.sh`, runs `bootc container lint`
 2. `build.sh` installs packages (python3-virtualenv, tmux) and enables systemd services
 3. `bootc container lint` validates the image structure (11 checks)
-4. Image is tagged `localhost/orchestra:verify`
+4. Image is tagged `localhost/chaossynergy:verify`
 
 ### 3.2 Local Build (disk image)
 
 Requires sudo on the host (for `--privileged` bootc-image-builder):
 
 ```bash
-cd ~/workspace/orchestra
-sudo podman build --pull=newer -t localhost/orchestra:verify -f Containerfile .
+cd ~/workspace/chaossynergy
+sudo podman build --pull=newer -t localhost/chaossynergy:verify -f Containerfile .
 sudo podman run --rm -it --privileged --pull=newer \
   --security-opt label=type:unconfined_t \
   -v "$(pwd)/disk_config/disk.toml:/config.toml:ro" \
@@ -194,7 +194,7 @@ sudo podman run --rm -it --privileged --pull=newer \
   -v /var/lib/containers/storage:/var/lib/containers/storage \
   quay.io/centos-bootc/bootc-image-builder:latest \
   --type qcow2 --use-librepo=True --rootfs btrfs \
-  localhost/orchestra:verify
+  localhost/chaossynergy:verify
 ```
 
 Output: `output/qcow2/disk.qcow2`
@@ -207,7 +207,7 @@ The real builds happen on GitHub Actions. Two workflows:
 1. Checkout repo
 2. Maximize build space (GitHub runners fill up)
 3. Build OCI image with buildah
-4. Push to `ghcr.io/dark5un/orchestra:latest` (and date-stamped tags)
+4. Push to `ghcr.io/dark5un/chaossynergy:latest` (and date-stamped tags)
 5. Sign with cosign (key: `SIGNING_SECRET` secret, `cosign.pub` in repo)
 6. Generate SBOM
 
@@ -222,16 +222,16 @@ The real builds happen on GitHub Actions. Two workflows:
 ```bash
 # Switch to the image
 sudo bootc switch --enforce-container-sigpolicy \
-  ghcr.io/dark5un/orchestra:latest
+  ghcr.io/dark5un/chaossynergy:latest
 
-# Reboot into Orchestra
+# Reboot into Chaossynergy
 sudo systemctl reboot
 ```
 
 On first boot:
-1. `orchestra-recovery.service` runs — hold Shift for root shell
+1. `chaossynergy-recovery.service` runs — hold Shift for root shell
 2. `setup-hermes.service` runs (only on first boot) — pulls Hermes container, creates distrobox
-3. `orchestra-launcher.service` starts — tmux with Hermes in main pane
+3. `chaossynergy-launcher.service` starts — tmux with Hermes in main pane
 4. You're in the agent
 
 ---
@@ -239,7 +239,7 @@ On first boot:
 ## 4. Repository Structure
 
 ```
-orchestra/
+chaossynergy/
 ├── Containerfile                          # Image build definition
 ├── Justfile                               # Local dev commands
 ├── README.md                              # This repo's README
@@ -248,12 +248,12 @@ orchestra/
 ├── system_files/
 │   └── usr/
 │       ├── bin/
-│       │   └── orchestra                  # TUI launcher binary
+│       │   └── chaossynergy                  # TUI launcher binary
 │       └── lib/
 │           ├── systemd/system/
 │           │   ├── setup-hermes.service   # First-boot Hermes container setup
-│           │   ├── orchestra-launcher.service  # TUI launcher auto-start
-│           │   └── orchestra-recovery.service  # Shift-at-boot recovery
+│           │   ├── chaossynergy-launcher.service  # TUI launcher auto-start
+│           │   └── chaossynergy-recovery.service  # Shift-at-boot recovery
 │           └── hermes/
 │               ├── setup-container.sh     # Pulls Hermes, creates distrobox
 │               └── recovery-check.sh      # 3-second Shift key detection
@@ -290,15 +290,15 @@ orchestra/
 │  └────────────────────────────────────────────┘  │
 │  ┌────────────────────────────────────────────┐  │
 │  │  Every boot:                                │  │
-│  │  orchestra-recovery.service                 │  │
+│  │  chaossynergy-recovery.service                 │  │
 │  │  └─ Displays "Press SHIFT" banner           │  │
 │  │  └─ If Shift held → root bash shell         │  │
 │  │  └─ Exit → continues boot                   │  │
 │  └────────────────────────────────────────────┘  │
 │  ┌────────────────────────────────────────────┐  │
 │  │  Every boot (after graphical.target):       │  │
-│  │  orchestra-launcher.service                 │  │
-│  │  └─ tmux session "orchestra"                │  │
+│  │  chaossynergy-launcher.service                 │  │
+│  │  └─ tmux session "chaossynergy"                │  │
 │  │  └─ Main pane: distrobox enter hermes       │  │
 │  │  └─ Ctrl+B r → recovery window              │  │
 │  │  └─ Ctrl+B d → detach to GNOME desktop      │  │
@@ -318,14 +318,14 @@ orchestra/
 
 | Project | Base | Desktop | Customization | Agent |
 |---------|------|---------|---------------|-------|
-| **[Orchestra](https://github.com/dark5un/orchestra)** | Bluefin DX NVIDIA | GNOME (fallback) | TUI agent launcher + systemd services | Hermes in distrobox |
+| **[Chaossynergy](https://github.com/dark5un/chaossynergy)** | Bluefin DX NVIDIA | GNOME (fallback) | TUI agent launcher + systemd services | Hermes in distrobox |
 | **[bOS](https://github.com/bsherman/bos)** | Bazzite | KDE/GNOME | Packages, configs | None |
 | **[m2OS](https://github.com/m2Giles/m2os)** | Bluefin/Bazzite | KDE/GNOME | Docker, Incus, Steam | None |
 | **[Amy OS](https://github.com/astrovm/amyos)** | Bazzite | KDE | Waydroid, dev tools, Flatpaks | None |
 | **[VeneOS](https://github.com/Venefilyn/veneos)** | Bazzite | GNOME | Dev tools, Flatpaks | None |
 | **[Homer](https://github.com/bketelsen/homer/)** | uCore | None | Homelab services | None |
 
-Orchestra is unique in being **agent-first** — the OS exists to serve the agent, not the other way around. Every other custom image is "take an existing OS and add my apps." Orchestra is "take an OS and make it an agent appliance."
+Chaossynergy is unique in being **agent-first** — the OS exists to serve the agent, not the other way around. Every other custom image is "take an existing OS and add my apps." Chaossynergy is "take an OS and make it an agent appliance."
 
 ---
 
