@@ -1,24 +1,34 @@
 #!/bin/bash
-
 set -ouex pipefail
 
 ### Install packages
 
-# Packages can be installed from any enabled yum repo on the image.
-# RPMfusion repos are available by default in ublue main images
-# List of rpmfusion packages can be found here:
-# https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
+# Bluefin-dx-nvidia already ships with: podman, distrobox, brew, dev tools, NVIDIA drivers
+# We add extras that the agent needs and that our workflow depends on.
 
-# this installs a package from fedora repos
-dnf5 install -y tmux 
+dnf5 install -y \
+  gh \
+  jq \
+  python3-pip \
+  python3-venv \
+  openssh-clients
 
-# Use a COPR Example:
-#
+# Install ublue-os staging repo for additional tools if needed
 # dnf5 -y copr enable ublue-os/staging
-# dnf5 -y install package
-# Disable COPRs so they don't end up enabled on the final image:
-# dnf5 -y copr disable ublue-os/staging
 
-#### Example for enabling a System Unit File
+#### Enable System Services
 
+# Podman socket is needed by distrobox and Hermes
 systemctl enable podman.socket
+
+# First-boot Hermes container setup
+systemctl enable setup-hermes.service
+
+# Orchestra launcher (TUI agent interface)
+systemctl enable orchestra-launcher.service
+
+# Recovery mode (Shift at boot → root shell)
+systemctl enable orchestra-recovery.service
+
+#### Clean up
+dnf5 clean all

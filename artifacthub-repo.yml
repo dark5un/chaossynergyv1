@@ -3,6 +3,6 @@
 # Examples: https://artifacthub.io/packages/search?ts_query_web=ublue&sort=relevance&page=1 
 
 repositoryID: my-custom-id-here # Fill in with your own credentials 
-owners: # (optional, used to claim repository ownership)
-  - name: My Name
-    email: my_email@email.com
+owners: # (optional, used to claim repository ownership)
+  - name: Panos
+    email: hi@onlyascii.io
