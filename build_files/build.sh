@@ -13,9 +13,10 @@ dnf5 install -y \
 
 # Install herdr v0.7.3 — agent-native terminal multiplexer
 # Pinned to a specific release for reproducible builds
-curl -fsSL -o /usr/local/bin/herdr \
+curl -fsSL --retry 3 -o /tmp/herdr \
   https://github.com/ogulcancelik/herdr/releases/download/v0.7.3/herdr-linux-x86_64
-chmod +x /usr/local/bin/herdr
+install -m 0755 /tmp/herdr /usr/local/bin/herdr
+rm -f /tmp/herdr
 
 #### Enable System Services
 
