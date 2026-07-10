@@ -3,18 +3,18 @@ set -ouex pipefail
 
 ### Install packages
 
-# Bluefin-dx-nvidia already ships with: podman, distrobox, brew, dev tools, NVIDIA drivers
-# We add extras that the agent needs and that our workflow depends on.
+# Bluefin-dx-nvidia already ships with: podman, distrobox, brew, dev tools,
+# NVIDIA drivers, gh, jq, python3-pip, openssh-clients.
+# We only add what's missing for our agent workflow.
 
 dnf5 install -y \
-  gh \
-  jq \
-  python3-pip \
-  python3-venv \
-  openssh-clients
+  python3-virtualenv \
+  tmux
 
-# Install ublue-os staging repo for additional tools if needed
+# If we need something from COPR in the future:
 # dnf5 -y copr enable ublue-os/staging
+# dnf5 -y install package
+# dnf5 -y copr disable ublue-os/staging
 
 #### Enable System Services
 
