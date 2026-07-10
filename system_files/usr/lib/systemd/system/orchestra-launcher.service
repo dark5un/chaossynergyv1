@@ -1,5 +1,5 @@
 [Unit]
-Description=Orchestra Agent Launcher
+Description=Orchestra Agent Launcher (herdr)
 After=setup-hermes.service graphical.target
 Wants=setup-hermes.service
 

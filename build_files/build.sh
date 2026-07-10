@@ -11,6 +11,10 @@ dnf5 install -y \
   python3-virtualenv \
   tmux
 
+# Install herdr — agent-native terminal multiplexer
+# Single Rust binary from herdr.dev
+curl -fsSL https://herdr.dev/install.sh | sh
+
 # If we need something from COPR in the future:
 # dnf5 -y copr enable ublue-os/staging
 # dnf5 -y install package
@@ -24,7 +28,7 @@ systemctl enable podman.socket
 # First-boot Hermes container setup
 systemctl enable setup-hermes.service
 
-# Orchestra launcher (TUI agent interface)
+# Orchestra launcher (agent interface via herdr)
 systemctl enable orchestra-launcher.service
 
 # Recovery mode (Shift at boot → root shell)
