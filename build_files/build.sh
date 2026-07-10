@@ -11,9 +11,11 @@ dnf5 install -y \
   python3-virtualenv \
   tmux
 
-# Install herdr — agent-native terminal multiplexer
-# Single Rust binary from herdr.dev
-curl -fsSL https://herdr.dev/install.sh | sh
+# Install herdr v0.7.3 — agent-native terminal multiplexer
+# Pinned to a specific release for reproducible builds
+curl -fsSL -o /usr/local/bin/herdr \
+  https://github.com/ogulcancelik/herdr/releases/download/v0.7.3/herdr-linux-x86_64
+chmod +x /usr/local/bin/herdr
 
 #### Enable System Services
 
