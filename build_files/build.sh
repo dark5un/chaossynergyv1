@@ -33,7 +33,11 @@ rm -f /tmp/herdr
 systemctl enable podman.socket
 
 # First-boot agent container setup
-systemctl enable setup-agent.service
+# NOTE: Not enabled as a system service. The chaossynergy launcher
+# runs setup-container.sh directly as the user, creating the container
+# in the user's podman namespace (required for distrobox enter).
+# The service file remains for manual troubleshooting with sudo.
+# systemctl enable setup-agent.service
 
 # Chaossynergy launcher (GNOME autostart — runs herdr in a terminal)
 # The launcher service is disabled because herdr is a TUI app that needs

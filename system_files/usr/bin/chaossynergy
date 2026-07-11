@@ -9,6 +9,9 @@ CONTAINER_NAME="agent"
 SETUP_FLAG="${HOME}/.config/chaossynergy/setup-done"
 
 # ── Check if agent container exists ───────────────────────────────
+# NOTE: The container must be user-level, not root-level.
+# distrobox list shows only user containers.
+# sudo distrobox list shows root containers (wrong).
 if ! distrobox list 2>/dev/null | grep -q "$CONTAINER_NAME"; then
     echo "╔══════════════════════════════════════════════════╗"
     echo "║   Chaossynergy — Agent OS                        ║"
@@ -18,12 +21,10 @@ if ! distrobox list 2>/dev/null | grep -q "$CONTAINER_NAME"; then
     echo "║  This runs once on first boot.                   ║"
     echo "║                                                  ║"
     echo "╚══════════════════════════════════════════════════╝"
-    sudo systemctl start setup-agent 2>/dev/null || {
-        echo "  Starting setup-agent service..."
-        # Fallback: run setup directly if sudo isn't passwordless
-        bash /usr/libexec/hermes/setup-container.sh 2>/dev/null || true
-    }
-    sleep 3
+    # Run setup as the user (not via sudo systemd) so the container
+    # is created in the user's podman namespace and is visible to
+    # `distrobox enter` without sudo.
+    bash /usr/libexec/hermes/setup-container.sh
     echo "  Container setup complete."
     echo ""
 fi

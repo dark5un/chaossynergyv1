@@ -11,8 +11,11 @@ LOG="/var/log/chaossynergy-setup.log"
 
 echo "[chaossynergy] Starting agent container setup..." | tee -a "$LOG"
 
-# Ensure podman socket is running
-systemctl start podman.socket
+# Ensure podman socket is running (user-level for rootless)
+if ! podman info &>/dev/null; then
+    systemctl --user start podman.socket 2>/dev/null || true
+    sleep 1
+fi
 
 # Pull the custom agent image (Chromium, Node.js, pass, Hermes, etc.)
 echo "[chaossynergy] Pulling agent image: $AGENT_IMAGE" | tee -a "$LOG"
