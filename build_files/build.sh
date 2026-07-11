@@ -15,7 +15,11 @@ dnf5 install -y \
 # Pinned to a specific release for reproducible builds
 curl -fsSL --retry 3 -o /tmp/herdr \
   https://github.com/ogulcancelik/herdr/releases/download/v0.7.3/herdr-linux-x86_64
-install -m 0755 /tmp/herdr /usr/bin/herdr
+# Bluefin symlinks /usr/local -> /var/usrlocal for mutability;
+# resolve the actual target before creating the directory
+HERDR_TARGET=$(readlink /usr/local 2>/dev/null || echo /usr/local)
+mkdir -p "$HERDR_TARGET/bin"
+install -m 0755 /tmp/herdr "$HERDR_TARGET/bin/herdr"
 rm -f /tmp/herdr
 
 #### Enable System Services
