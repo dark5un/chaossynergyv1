@@ -13,6 +13,7 @@ set -ouex pipefail
 # Python virtualenv for any host-side scripting
 dnf5 install -y \
   python3-virtualenv \
+  --setopt=repo.negativo17.enabled=0 \
   && dnf5 clean all
 
 # Install herdr v0.7.3 — agent-native terminal multiplexer
