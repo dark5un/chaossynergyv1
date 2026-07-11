@@ -50,6 +50,8 @@ systemctl enable chaossynergy-recovery.service
 echo 'PRETTY_NAME="Chaossynergy (based on Bluefin)"
 NAME="Chaossynergy"
 ID=chaossynergy
+VERSION_ID=42
+VERSION_CODENAME=chaossynergy
 ID_LIKE="fedora centos rhel"
 VARIANT="Agent Edition"
 VARIANT_ID=agent
