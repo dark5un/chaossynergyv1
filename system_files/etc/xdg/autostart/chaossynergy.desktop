@@ -2,7 +2,7 @@
 Type=Application
 Name=Chaossynergy Agent
 Comment=Launch herdr — agent-native terminal multiplexer
-Exec=gnome-terminal --title="Chaossynergy" -- /usr/bin/chaossynergy
+Exec=gnome-terminal --full-screen --title="Chaossynergy" -- /usr/bin/chaossynergy
 Terminal=false
 Categories=System;
 X-GNOME-Autostart-enabled=true

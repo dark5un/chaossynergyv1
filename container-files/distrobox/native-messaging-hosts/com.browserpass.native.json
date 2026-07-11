@@ -1,0 +1,9 @@
+{
+  "name": "com.browserpass.native",
+  "description": "Browserpass native messaging host — provides access to pass password store",
+  "path": "/usr/local/bin/browserpass",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://naepdomgkenhinolocfifgehidddafch/"
+  ]
+}

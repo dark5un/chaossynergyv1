@@ -6,6 +6,7 @@
 set -euo pipefail
 
 DISTROBOX_NAME="agent"
+AGENT_IMAGE="ghcr.io/dark5un/chaossynergy-agent:latest"
 LOG="/var/log/chaossynergy-setup.log"
 
 echo "[chaossynergy] Starting agent container setup..." | tee -a "$LOG"
@@ -13,9 +14,9 @@ echo "[chaossynergy] Starting agent container setup..." | tee -a "$LOG"
 # Ensure podman socket is running
 systemctl start podman.socket
 
-# Pull the official Hermes image
-echo "[chaossynergy] Pulling Hermes image..." | tee -a "$LOG"
-podman pull ghcr.io/nousresearch/hermes:latest 2>&1 | tee -a "$LOG"
+# Pull the custom agent image (Chromium, Node.js, pass, Hermes, etc.)
+echo "[chaossynergy] Pulling agent image: $AGENT_IMAGE" | tee -a "$LOG"
+podman pull "$AGENT_IMAGE" 2>&1 | tee -a "$LOG"
 
 # Create the distrobox container with privileged access
 # so Hermes can drive Docker, podman, and other tools.
@@ -28,7 +29,7 @@ if distrobox list 2>/dev/null | grep -q "$DISTROBOX_NAME"; then
 else
     distrobox create \
         --name "$DISTROBOX_NAME" \
-        --image ghcr.io/nousresearch/hermes:latest \
+        --image "$AGENT_IMAGE" \
         --additional-flags "--privileged" \
         2>&1 | tee -a "$LOG"
 fi
