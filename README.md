@@ -194,3 +194,18 @@ Early prototype. ISO builds in CI. Boots, launches the agent, connects browser a
 ## License
 
 Apache 2.0
+
+---
+
+## Built with
+
+Chaossynergy stands on the shoulders of giants. Thanks to:
+
+- **[Universal Blue](https://universal-blue.org/)** — the bootc-based image ecosystem that makes custom OS images practical. Bluefin, Bazzite, and the entire uBlue project are the foundation this OS is built on. The image-template pattern, the CI workflows, and the community around bootc containers are what made this possible.
+- **[Hermes Agent](https://hermes-agent.nousresearch.com/)** — the open-source AI agent framework by Nous Research that powers the agent runtime. Skills, memory, MCP integration, and multi-platform gateway are the core of the agent experience.
+- **[herdr](https://herdr.dev/)** — the agent-native terminal multiplexer that detects agent state and provides a TUI for the agent runtime.
+- **[bootc](https://github.com/containers/bootc)** — the bootable container technology that makes atomic OS updates and rollback practical.
+- **[distrobox](https://distrobox.it/)** — the container wrapper that makes the disposable agent runtime pattern work seamlessly.
+- **[Browser MCP](https://browsermcp.io/)** — the Chrome extension and MCP server that connects AI agents to the browser.
+- **[browserpass](https://github.com/browserpass/browserpass-extension)** — the browser extension for the pass password store.
+- **[pass](https://www.passwordstore.org/)** — the standard Unix password manager.
