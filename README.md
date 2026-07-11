@@ -29,42 +29,82 @@ Chaossynergy is an idea: **the operating system as the agent interface.**
 
 Not "Linux with an AI assistant installed." Not "a CLI tool that talks to an LLM." An entire OS shaped around one purpose — being the substrate that an AI agent lives in and operates through.
 
-The name is an contradiction made real. **Chaos** — the unpredictable, emergent behaviour of multiple agents, containers, and runtimes working in parallel. **Synergy** — the whole working together as one system, directed by a single conductor. The OS is the chaotic substrate. The agent is the synergy.
+### The philosophy
 
-### The philosophy in three principles
+**The substrate is sacred and dumb.** The host OS is immutable, atomic, and minimal. It does not install software. It does not run services. It boots, launches the agent container, and gets out of the way.
 
-**The substrate is sacred and dumb.** The host OS is immutable, atomic, and minimal. It does not install software. It does not run services. It is an appliance that exists only to boot the agent container. If the agent breaks, you delete the container. The host is untouched.
+**The agent is disposable.** The AI agent — plus its browser, password store, and toolchain — all live in a distrobox container. Break it? `distrobox rm agent && sudo systemctl start setup-agent`. Fresh runtime in 30 seconds. The host is untouched.
 
-**The agent is disposable.** The AI agent runs in a distrobox container with its own state, its own tools, its own context. Break it? `distrobox rm agent && sudo systemctl start setup-agent`. Fresh runtime in 30 seconds. The container is a sandbox you can throw away without consequence.
+**Safety by construction, not by policy.** bootc provides atomic updates and rollback. The container isolates the agent. One layer fails, the other holds.
 
-**Safety by construction, not by policy.** Two independent isolation layers protect the system. bootc provides atomic OS updates and rollback at the kernel level. The distrobox container isolates the agent at the user level. One layer can fail and the other still holds.
+### The experience
 
-### What it looks like today
+```
+Boot → GNOME (dock hidden) → fullscreen terminal → herdr → distrobox enter agent → Hermes
+                                                                      │
+                                                           ┌──────────┴──────────┐
+                                                           │ Chromium (exported) │
+                                                           │  ─ Browser MCP ext  │
+                                                           │  ─ Browserpass ext   │
+                                                           └─────────────────────┘
+```
 
-Today, Chaossynergy is a terminal-first prototype. You boot into [herdr](https://herdr.dev), an agent-native terminal multiplexer that detects running agents and shows their state. The desktop (GNOME) is behind a keybinding. Hold Shift during boot for a root shell.
+Two windows. A browser. An agent. Connected at the protocol level.
 
-This is not the final UX. It is a validation tool — a way to prove the architecture before we invest in a graphical launcher.
+- **Chromium** runs inside the distrobox but appears in the host launcher via `distrobox-export`. It has two Chrome extensions force-installed: **Browser MCP** (Hermes controls the browser) and **Browserpass** (the browser reads `pass` passwords).
+- **Hermes** runs inside the distrobox with its own Node.js runtime. The Browser MCP server (`npx @browsermcp/mcp`) connects Hermes to the Chromium extension via WebSocket.
+- **pass** stores passwords and API keys in a GPG-encrypted `~/.password-store`. Hermes reads API keys with `pass show hermes/openrouter`. The browser reads website passwords via browserpass.
 
-### What it aims to become
+Tile them with `Super+Left` / `Super+Right`. The OS stays invisible.
 
-A purpose-built operating system appliance that:
+---
 
-- **Boots into the agent.** The first thing you see is a conversation, not a desktop. The OS is invisible.
-- **Is project-first, not session-first.** You open a project, not a blank chat. The agent loads the project's conventions, toolchain, and context automatically.
-- **Is auditable by construction.** Every tool call, every file change, every decision is recorded and versioned.
-- **Is yours, not ours.** You control the signing keys. You control the image. No telemetry.
-- **Gets out of your way.** Updates are atomic, rollbacks are instant, configuration is containerized.
+## Components
+
+| Layer | Location | Contents |
+|-------|----------|----------|
+| **Host OS** | `ghcr.io/dark5un/chaossynergy` | Bluefin DX NVIDIA + herdr + systemd services |
+| **Agent container** | `ghcr.io/dark5un/chaossynergy-agent` | Fedora 43 + Chromium, Node.js, pass, Hermes, browserpass-native |
+| **Hermes config** | `~/.hermes/config.yaml` | Shared host/container — Browser MCP wired by user-setup |
+| **Password store** | `~/.password-store/` | GPG-encrypted — shared between Hermes and browserpass |
+
+### Host image stays minimal
+
+```
+Bluefin DX NVIDIA
+├── herdr (TUI multiplexer)
+├── systemd services (setup-agent, recovery)
+└── GNOME autostart → fullscreen terminal
+```
+
+No browsers. No Node.js. No pass. Just what's needed to boot and launch the container.
+
+### Agent container has everything
+
+```
+Fedora 43
+├── Chromium (exported to host via distrobox-export)
+│   ├── Browser MCP extension (force-installed)
+│   └── Browserpass extension (force-installed)
+├── Node.js / npm (for npx @browsermcp/mcp)
+├── Hermes (official install script)
+├── pass + browserpass-native (native messaging host)
+└── Chrome policies (extension management)
+```
 
 ---
 
 ## Quick Start
 
 ```bash
-# Build the container image locally
+# Build the OS container image locally
 just build
 
 # Build a QCOW2 disk image for VM testing
 just build-qcow2
+
+# Build an Anaconda ISO for installation
+just build-iso
 
 # Run in a browser-based QEMU VM
 just run-vm-qcow2
@@ -77,29 +117,63 @@ sudo bootc switch ghcr.io/dark5un/chaossynergy:latest
 sudo systemctl reboot
 ```
 
+### First boot flow
+
+1. **systemd** creates the agent distrobox from `ghcr.io/dark5un/chaossynergy-agent`
+2. **GNOME** autostarts a fullscreen terminal running herdr
+3. **user-setup.sh** runs once: exports Chromium, wires Browser MCP into Hermes config, hides the GNOME dock
+4. Inside herdr, press `n` → type `distrobox enter agent` → Hermes is ready
+5. Launch Chromium from the GNOME app grid — it runs inside the container but looks native
+6. Click "Connect" in the Browser MCP extension to link Hermes to your browser tab
+
 ---
 
 ## Architecture
 
 ```
-┌─────────────────────────────────┐
-│  bootc host (bluefin-dx-nvidia) │ ← Immutable, atomic updates, rollback
-│  ┌───────────────────────────┐  │
-│  │  Distrobox: agent         │  │ ← Disposable agent runtime
-│  │  - Hermes agent           │  │
-│  │  - Toolchain (podman, gh) │  │
-│  │  - Shared home directory  │  │ ← Same as user's home
-│  └───────────────────────────┘  │
-│  ┌───────────────────────────┐  │
-│  │  herdr multiplexer        │  │ ← Agent-native terminal UI
-│  │  Auto-detects agent state │  │
-│  │  Socket API for agents    │  │
-│  └───────────────────────────┘  │
-│  ┌───────────────────────────┐  │
-│  │  Recovery (Shift at boot) │  │ ← Emergency root shell
-│  └───────────────────────────┘  │
-└─────────────────────────────────┘
+┌───────────────────────────────────────────────────────────┐
+│  bootc host (bluefin-dx-nvidia) — immutable, minimal      │
+│                                                            │
+│  ┌─────────────────────────────────────────────────────┐  │
+│  │  herdr (fullscreen terminal, GNOME autostart)       │  │
+│  │  Press n → distrobox enter agent → Hermes           │  │
+│  └─────────────────────────────────────────────────────┘  │
+│                                                            │
+│  ┌─────────────────────────────────────────────────────┐  │
+│  │  Distrobox: agent (ghcr.io/dark5un/chaossynergy-agent│  │
+│  │  Fedora 43, disposable, shared home)                 │  │
+│  │                                                      │  │
+│  │  Hermes ◄──► npx @browsermcp/mcp ──WebSocket──►     │  │
+│  │  ┌──────────────────────────────────────────────┐   │  │
+│  │  │  Chromium (exported to host launcher)        │   │  │
+│  │  │  ├─ Browser MCP extension (browser control)  │   │  │
+│  │  │  └─ Browserpass extension (password fill)    │   │  │
+│  │  └──────────────────────────────────────────────┘   │  │
+│  │                                                      │  │
+│  │  ~/.password-store/ ← browserpass-native ← browserpass│  │
+│  │  (GPG encrypted, shared home)                       │  │
+│  └─────────────────────────────────────────────────────┘  │
+│                                                            │
+│  ┌─────────────────────────────────────────────────────┐  │
+│  │  Recovery (Shift at boot → root shell)              │  │
+│  └─────────────────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## ADRs
+
+| # | Title | Status |
+|---|-------|--------|
+| 001 | [Architecture Decisions](docs/adr/ADR-001-architecture-decisions.md) | Accepted |
+| 002 | [herdr Terminal Multiplexer](docs/adr/ADR-002-herdr-multiplexer.md) | Accepted |
+| 003 | [Shared Home Directory](docs/adr/ADR-003-shared-home-directory.md) | Accepted |
+| 004 | [Multi-Agent Architecture](docs/adr/ADR-004-multi-agent-architecture.md) | Accepted |
+| 005 | [Minimal Host / Container-First](docs/adr/ADR-005-minimal-host-container-first.md) | Accepted |
+| 006 | [Browser MCP Integration](docs/adr/ADR-006-browser-mcp-integration.md) | Accepted |
+| 007 | [pass Secrets Management](docs/adr/ADR-007-pass-secrets-management.md) | Accepted |
+| 008 | [Desktop Experience](docs/adr/ADR-008-desktop-experience.md) | Accepted |
 
 ---
 
@@ -113,7 +187,7 @@ See [docs/architecture-and-build-guide.md](docs/architecture-and-build-guide.md)
 
 ## Status
 
-Early prototype. Boots, launches the agent, survives reboot. No releases or guarantees yet.
+Early prototype. ISO builds in CI. Boots, launches the agent, connects browser and Hermes via MCP. No releases or guarantees yet.
 
 ---
 
