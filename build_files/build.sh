@@ -31,8 +31,11 @@ systemctl enable podman.socket
 # First-boot agent container setup
 systemctl enable setup-agent.service
 
-# Chaossynergy launcher (agent interface via herdr)
-systemctl enable chaossynergy-launcher.service
+# Chaossynergy launcher (GNOME autostart — runs herdr in a terminal)
+# Disabled as systemd service: herdr is a TUI app that needs a
+# terminal, so it's launched via /etc/xdg/autostart/chaossynergy.desktop
+# instead. The service file remains in the image for manual use.
+# systemctl enable chaossynergy-launcher.service
 
 # Recovery mode (Shift at boot → root shell)
 systemctl enable chaossynergy-recovery.service
