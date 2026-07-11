@@ -1,7 +1,11 @@
+# Chaossynergy — Interactive Anaconda ISO (KDE variant)
+# NOTE: Chaossynergy uses GNOME. This config is kept for reference.
+# If you build a KDE variant, enable the additional Anaconda modules below.
+
 [customizations.installer.kickstart]
 contents = """
 %post
-bootc switch --mutate-in-place --transport registry ghcr.io/ublue-os/image-template:latest
+bootc switch --mutate-in-place --transport registry ghcr.io/dark5un/chaossynergy:latest
 %end
 """
 
@@ -17,5 +21,5 @@ enable = [
 ]
 
 disable = [
-  "org.fedoraproject.Anaconda.Modules.Subscription",
+  "org.fedoraproject.Anaconda.Modules.Subscription"
 ]

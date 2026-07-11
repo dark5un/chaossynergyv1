@@ -2,14 +2,18 @@
 set -ouex pipefail
 
 ### Install packages
+#
+# The host image stays minimal — everything else runs inside the
+# agent distrobox container (Chromium, Node.js, pass, Hermes).
+# Bluefin-dx-nvidia already ships with: podman, distrobox, brew,
+# gh, jq, python3-pip, openssh-clients, and developer tooling.
+#
+# We only add what's essential for the host launcher experience.
 
-# Bluefin-dx-nvidia already ships with: podman, distrobox, brew, dev tools,
-# NVIDIA drivers, gh, jq, python3-pip, openssh-clients.
-# We only add what's missing for our agent workflow.
-
+# Python virtualenv for any host-side scripting
 dnf5 install -y \
   python3-virtualenv \
-  tmux
+  && dnf5 clean all
 
 # Install herdr v0.7.3 — agent-native terminal multiplexer
 # Pinned to a specific release for reproducible builds.
@@ -31,8 +35,11 @@ systemctl enable podman.socket
 # First-boot agent container setup
 systemctl enable setup-agent.service
 
-# Chaossynergy launcher (agent interface via herdr)
-systemctl enable chaossynergy-launcher.service
+# Chaossynergy launcher (GNOME autostart — runs herdr in a terminal)
+# The launcher service is disabled because herdr is a TUI app that needs
+# a terminal. It's launched via /etc/xdg/autostart/chaossynergy.desktop.
+# The service file remains in the image for manual use.
+# systemctl enable chaossynergy-launcher.service
 
 # Recovery mode (Shift at boot → root shell)
 systemctl enable chaossynergy-recovery.service

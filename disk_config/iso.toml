@@ -1,0 +1,33 @@
+# Chaossynergy — Interactive Anaconda ISO (GNOME)
+#
+# This config produces a bootable ISO that boots into the Fedora Anaconda
+# installer. The user picks disk, language, timezone, creates a user, etc.
+# After installation, the system boots into Chaossynergy.
+#
+# The bootc switch command tells the installer which container image to deploy.
+# Anaconda handles partitioning, bootloader, and user creation automatically.
+
+[customizations.installer.kickstart]
+contents = """
+# Chaossynergy — post-install: switch to our custom image
+# Anaconda automatically adds the ostreecontainer directive pointing to
+# the image passed via --image. We only customize post-install behavior.
+%post
+bootc switch --mutate-in-place --transport registry ghcr.io/dark5un/chaossynergy:latest
+%end
+"""
+
+[customizations.installer.modules]
+enable = [
+  "org.fedoraproject.Anaconda.Modules.Storage",
+  "org.fedoraproject.Anaconda.Modules.Runtime",
+  "org.fedoraproject.Anaconda.Modules.Network",
+  "org.fedoraproject.Anaconda.Modules.Security",
+  "org.fedoraproject.Anaconda.Modules.Services",
+  "org.fedoraproject.Anaconda.Modules.Users",
+  "org.fedoraproject.Anaconda.Modules.Timezone"
+]
+
+disable = [
+  "org.fedoraproject.Anaconda.Modules.Subscription"
+]

@@ -1,30 +1,36 @@
 #!/bin/bash
 # Chaossynergy — Agent launcher
-# Starts herdr, the agent-native terminal multiplexer.
+# Runs user setup on first login, then starts herdr.
 # From herdr, press 'n' to create a workspace, then type:
 #   distrobox enter agent
 set -euo pipefail
 
-# Check if agent container exists
-if ! distrobox list 2>/dev/null | grep -q "agent"; then
+CONTAINER_NAME="agent"
+SETUP_FLAG="${HOME}/.config/chaossynergy/setup-done"
+
+# ── Check if agent container exists ───────────────────────────────
+if ! distrobox list 2>/dev/null | grep -q "$CONTAINER_NAME"; then
     echo "╔══════════════════════════════════════════════════╗"
-    echo "║   Chaossynergy — Agent OS Prototype             ║"
+    echo "║   Chaossynergy — Agent OS                        ║"
     echo "╠══════════════════════════════════════════════════╣"
     echo "║                                                  ║"
     echo "║  Agent container not found.                      ║"
     echo "║                                                  ║"
-    echo "║  This is the first boot. Run:                    ║"
-    echo "║    sudo systemctl start setup-agent              ║"
-    echo "║                                                  ║"
-    echo "║  Then start herdr and create a workspace:        ║"
-    echo "║    herdr                                         ║"
-    echo "║    Press 'n' → type: distrobox enter agent       ║"
+    echo "║  Running first-boot setup...                     ║"
     echo "║                                                  ║"
     echo "╚══════════════════════════════════════════════════╝"
-    exit 1
+    sudo systemctl start setup-agent
+    sleep 3
+    echo "  Container setup complete."
+    echo ""
 fi
 
-# Start herdr — the agent-native multiplexer
+# ── Run user-level setup on first login ───────────────────────────
+if [ ! -f "$SETUP_FLAG" ]; then
+    bash /usr/libexec/hermes/user-setup.sh
+fi
+
+# ── Start herdr ───────────────────────────────────────────────────
 # herdr auto-detects running agents and shows their state
 # Press Ctrl+B for navigate mode (workspaces, tabs, panes)
 exec herdr
