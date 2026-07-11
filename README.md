@@ -209,3 +209,4 @@ Chaossynergy stands on the shoulders of giants. Thanks to:
 - **[Browser MCP](https://browsermcp.io/)** — the Chrome extension and MCP server that connects AI agents to the browser.
 - **[browserpass](https://github.com/browserpass/browserpass-extension)** — the browser extension for the pass password store.
 - **[pass](https://www.passwordstore.org/)** — the standard Unix password manager.
+- **[Chromium](https://www.chromium.org/)** — the open-source browser that powers the Chaossynergy agent interface.
