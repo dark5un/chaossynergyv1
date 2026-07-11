@@ -71,6 +71,14 @@ gsettings set org.gnome.shell.extensions.dash-to-dock show-mounts false 2>/dev/n
 
 echo "  ✓ GNOME dock hidden"
 
+# Set Chaossynergy wallpaper
+if [ -f "/usr/share/backgrounds/chaossynergy/chaossynergy-wallpaper.png" ]; then
+    gsettings set org.gnome.desktop.background picture-uri "file:///usr/share/backgrounds/chaossynergy/chaossynergy-wallpaper.png" 2>/dev/null || true
+    gsettings set org.gnome.desktop.background picture-uri-dark "file:///usr/share/backgrounds/chaossynergy/chaossynergy-wallpaper.png" 2>/dev/null || true
+    gsettings set org.gnome.desktop.background picture-options 'zoom' 2>/dev/null || true
+    echo "  ✓ Chaossynergy wallpaper applied"
+fi
+
 # ── 4. Add user to developer groups (docker, libvirt, etc.) ──────
 echo "[chaossynergy] Enabling developer mode..."
 if command -v bluefin-dx-groups &>/dev/null; then

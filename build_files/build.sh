@@ -44,5 +44,38 @@ systemctl enable setup-agent.service
 # Recovery mode (Shift at boot → root shell)
 systemctl enable chaossynergy-recovery.service
 
+#### Branding
+
+# Set OS identity
+echo 'PRETTY_NAME="Chaossynergy (based on Bluefin)"
+NAME="Chaossynergy"
+ID=chaossynergy
+ID_LIKE="fedora centos rhel"
+VARIANT="Agent Edition"
+VARIANT_ID=agent
+HOME_URL="https://chaossynergy.dev"
+DOCUMENTATION_URL="https://github.com/dark5un/chaossynergy"
+SUPPORT_URL="https://github.com/dark5un/chaossynergy"
+BUG_REPORT_URL="https://github.com/dark5un/chaossynergy/issues"
+LOGO=chaossynergy' > /usr/lib/os-release
+
+# Set default wallpaper via dconf profile (applied at user creation)
+cat > /usr/share/glib-2.0/schemas/80_chaossynergy-wallpaper.gschema.override << 'EOF'
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/chaossynergy/chaossynergy-wallpaper.png'
+picture-uri-dark='file:///usr/share/backgrounds/chaossynergy/chaossynergy-wallpaper.png'
+picture-options='zoom'
+primary-color='#050508'
+secondary-color='#050508'
+
+[org.gnome.desktop.screensaver]
+picture-uri='file:///usr/share/backgrounds/chaossynergy/chaossynergy-wallpaper.png'
+EOF
+glib-compile-schemas /usr/share/glib-2.0/schemas/
+
+# Set system icon
+mkdir -p /usr/share/pixmaps
+cp /usr/share/icons/hicolor/scalable/apps/chaossynergy.svg /usr/share/pixmaps/chaossynergy.svg || true
+
 #### Clean up
 dnf5 clean all
