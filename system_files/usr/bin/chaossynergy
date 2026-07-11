@@ -1,0 +1,30 @@
+#!/bin/bash
+# Chaossynergy — Agent launcher
+# Starts herdr, the agent-native terminal multiplexer.
+# From herdr, press 'n' to create a workspace, then type:
+#   distrobox enter agent
+set -euo pipefail
+
+# Check if agent container exists
+if ! distrobox list 2>/dev/null | grep -q "agent"; then
+    echo "╔══════════════════════════════════════════════════╗"
+    echo "║   Chaossynergy — Agent OS Prototype             ║"
+    echo "╠══════════════════════════════════════════════════╣"
+    echo "║                                                  ║"
+    echo "║  Agent container not found.                      ║"
+    echo "║                                                  ║"
+    echo "║  This is the first boot. Run:                    ║"
+    echo "║    sudo systemctl start setup-agent              ║"
+    echo "║                                                  ║"
+    echo "║  Then start herdr and create a workspace:        ║"
+    echo "║    herdr                                         ║"
+    echo "║    Press 'n' → type: distrobox enter agent       ║"
+    echo "║                                                  ║"
+    echo "╚══════════════════════════════════════════════════╝"
+    exit 1
+fi
+
+# Start herdr — the agent-native multiplexer
+# herdr auto-detects running agents and shows their state
+# Press Ctrl+B for navigate mode (workspaces, tabs, panes)
+exec herdr

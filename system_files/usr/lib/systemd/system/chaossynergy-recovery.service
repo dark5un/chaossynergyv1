@@ -1,7 +1,7 @@
 [Unit]
-Description=Orchestra Recovery Mode Check
+Description=Chaossynergy Recovery Mode Check
 DefaultDependencies=no
-Before=orchestra-launcher.service
+Before=chaossynergy-launcher.service
 
 [Service]
 Type=oneshot
