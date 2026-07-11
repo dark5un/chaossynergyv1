@@ -71,7 +71,21 @@ gsettings set org.gnome.shell.extensions.dash-to-dock show-mounts false 2>/dev/n
 
 echo "  ✓ GNOME dock hidden"
 
-# ── 4. Apply alchemical GNOME Terminal profile ────────────────────
+# ── 4. Add user to developer groups (docker, libvirt, etc.) ──────
+echo "[chaossynergy] Enabling developer mode..."
+if command -v bluefin-dx-groups &>/dev/null; then
+    bluefin-dx-groups 2>/dev/null && echo "  ✓ Developer groups enabled" || echo "  ⚠ Could not set developer groups (may need re-login)"
+elif command -v ujust &>/dev/null; then
+    ujust dx-group 2>/dev/null && echo "  ✓ Developer groups enabled" || echo "  ⚠ Could not run ujust dx-group"
+else
+    # Manual fallback: ensure user is in docker group
+    if command -v docker &>/dev/null; then
+        sudo usermod -aG docker "$(whoami)" 2>/dev/null || true
+        echo "  ✓ Added to docker group"
+    fi
+fi
+
+# ── 5. Apply alchemical GNOME Terminal profile ────────────────────
 echo "[chaossynergy] Applying alchemical terminal theme..."
 
 # Use dconf to create/update the GNOME Terminal profile with
