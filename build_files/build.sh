@@ -12,14 +12,15 @@ dnf5 install -y \
   tmux
 
 # Install herdr v0.7.3 — agent-native terminal multiplexer
-# Pinned to a specific release for reproducible builds
+# Pinned to a specific release for reproducible builds.
+# Installed to /usr/bin (not /usr/local/bin) because this is an immutable
+# bootc image — /usr is the versioned, immutable OS filesystem.
+# /usr/local is symlinked to /var/usrlocal (mutable runtime space)
+# and should NOT be populated at build time per bootc best practices.
 curl -fsSL --retry 3 -o /tmp/herdr \
   https://github.com/ogulcancelik/herdr/releases/download/v0.7.3/herdr-linux-x86_64
-# Bluefin symlinks /usr/local -> /var/usrlocal for mutability;
-# resolve the actual target before creating the directory
-HERDR_TARGET=$(readlink /usr/local 2>/dev/null || echo /usr/local)
-mkdir -p "$HERDR_TARGET/bin"
-install -m 0755 /tmp/herdr "$HERDR_TARGET/bin/herdr"
+mkdir -p /usr/bin
+install -m 0755 /tmp/herdr /usr/bin/herdr
 rm -f /tmp/herdr
 
 #### Enable System Services
