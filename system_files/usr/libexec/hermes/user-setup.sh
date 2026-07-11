@@ -124,28 +124,84 @@ else
     echo "  ⚠ No GNOME Terminal profile found to theme"
 fi
 
-# ── 5. Initialize pass (guide the user) ────────────────────────────
+# ── 6. Initialize pass (automated if no key exists) ───────────────
 PASS_DIR="${HOME}/.password-store"
+echo "[chaossynergy] Setting up pass (password-store)..."
+
 if [ -d "$PASS_DIR" ] && [ -f "${PASS_DIR}/.gpg-id" ]; then
-    echo "  ✓ pass already initialized"
+    echo "  ✓ pass already initialized with key: $(cat ${PASS_DIR}/.gpg-id)"
 else
-    echo ""
-    echo "  ┌─────────────────────────────────────────────────────┐"
-    echo "  │  pass (password-store) is installed but not yet     │"
-    echo "  │  initialized. Set it up later:                      │"
-    echo "  │                                                     │"
-    echo "  │    1. Generate a GPG key:                           │"
-    echo "  │       gpg --full-generate-key                       │"
-    echo "  │                                                     │"
-    echo "  │    2. Initialize pass:                              │"
-    echo "  │       pass init <your-gpg-key-id>                   │"
-    echo "  │                                                     │"
-    echo "  │    3. Store API keys:                               │"
-    echo "  │       pass insert hermes/openrouter                 │"
-    echo "  │                                                     │"
-    echo "  │  Hermes can read keys from pass for API credentials. │"
-    echo "  └─────────────────────────────────────────────────────┘"
-    echo ""
+    # Check if any GPG secret key exists
+    EXISTING_KEY=$(gpg --list-secret-keys --keyid-format LONG 2>/dev/null | grep "^sec" | head -1 | awk '{print $2}' | cut -d/ -f2)
+    
+    if [ -n "$EXISTING_KEY" ]; then
+        echo "  Found existing GPG key: $EXISTING_KEY"
+        pass init "$EXISTING_KEY" 2>/dev/null && echo "  ✓ pass initialized with existing key" || echo "  ⚠ pass init failed"
+    else
+        echo "  No GPG key found. Generating one for pass..."
+        
+        # Generate a GPG key non-interactively for pass
+        GPG_BATCH=$(mktemp)
+        cat > "$GPG_BATCH" << GPGEOF
+%echo Generating Chaossynergy agent GPG key
+Key-Type: RSA
+Key-Length: 4096
+Subkey-Type: RSA
+Subkey-Length: 4096
+Name-Real: Chaossynergy Agent
+Name-Email: agent@chaossynergy.local
+Expire-Date: 0
+%no-protection
+%commit
+%echo Done
+GPGEOF
+        
+        if gpg --batch --gen-key "$GPG_BATCH" 2>/dev/null; then
+            NEW_KEY=$(gpg --list-secret-keys --keyid-format LONG 2>/dev/null | grep "^sec" | head -1 | awk '{print $2}' | cut -d/ -f2)
+            rm -f "$GPG_BATCH"
+            
+            if [ -n "$NEW_KEY" ]; then
+                pass init "$NEW_KEY" 2>/dev/null && echo "  ✓ GPG key generated and pass initialized"
+                
+                # Prompt for API keys
+                echo ""
+                echo "  ┌─────────────────────────────────────────────────────┐"
+                echo "  │  Want to store API keys in pass now?               │"
+                echo "  │                                                     │"
+                echo "  │  Hermes can read API keys from pass automatically.  │"
+                echo "  │  Add keys later with: pass insert hermes/<provider> │"
+                echo "  └─────────────────────────────────────────────────────┘"
+                echo ""
+                
+                # Try to store keys interactively
+                for provider in openrouter anthropic openai; do
+                    echo -n "  Enter $provider API key (or press Enter to skip): "
+                    read -r key
+                    if [ -n "$key" ]; then
+                        echo "$key" | pass insert --multiline hermes/$provider 2>/dev/null && echo "  ✓ $provider stored"
+                    fi
+                done
+            else
+                echo "  ⚠ Key generated but couldn't retrieve fingerprint"
+            fi
+        else
+            echo "  ⚠ Could not generate GPG key (needs entropy)"
+            echo ""
+            echo "  ┌─────────────────────────────────────────────────────┐"
+            echo "  │  To set up pass manually:                            │"
+            echo "  │                                                     │"
+            echo "  │    1. Generate a GPG key:                           │"
+            echo "  │       gpg --full-generate-key                       │"
+            echo "  │                                                     │"
+            echo "  │    2. Initialize pass:                              │"
+            echo "  │       pass init <your-gpg-key-id>                   │"
+            echo "  │                                                     │"
+            echo "  │    3. Store API keys:                               │"
+            echo "  │       pass insert hermes/openrouter                 │"
+            echo "  └─────────────────────────────────────────────────────┘"
+            echo ""
+        fi
+    fi
 fi
 
 # ── Mark setup complete ───────────────────────────────────────────
