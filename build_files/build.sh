@@ -46,10 +46,13 @@ systemctl enable chaossynergy-recovery.service
 
 #### Branding
 
-# Set OS identity
-echo 'PRETTY_NAME="Chaossynergy (based on Bluefin)"
+# Set OS identity — write to /etc for user-facing tools, leave /usr/lib
+# for bootc-image-builder (needs ID=fedora to find distro definitions).
+# /etc/os-release overrides /usr/lib/os-release for hostnamectl, etc.
+cat > /etc/os-release << 'EOF'
+PRETTY_NAME="Chaossynergy (based on Bluefin)"
 NAME="Chaossynergy"
-ID=chaossynergy
+ID=bluefin
 VERSION_ID=42
 VERSION_CODENAME=chaossynergy
 ID_LIKE="fedora centos rhel"
@@ -59,7 +62,8 @@ HOME_URL="https://chaossynergy.dev"
 DOCUMENTATION_URL="https://github.com/dark5un/chaossynergy"
 SUPPORT_URL="https://github.com/dark5un/chaossynergy"
 BUG_REPORT_URL="https://github.com/dark5un/chaossynergy/issues"
-LOGO=chaossynergy' > /usr/lib/os-release
+LOGO=chaossynergy
+EOF
 
 # Set default wallpaper via dconf profile (applied at user creation)
 cat > /usr/share/glib-2.0/schemas/80_chaossynergy-wallpaper.gschema.override << 'EOF'
